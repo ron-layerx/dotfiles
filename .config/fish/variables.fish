@@ -16,14 +16,13 @@ set -Ux SUDO_EDITOR nvim
 set -Ux MANPAGER "nvim +Man!"
 
 # OS specific vars
-switch (uname)
-    case Darwin
-        set -Ux TERMINAL ghostty
-        set -Ux TERMCMD ghostty
-    case '*'
-        set -Ux TERMINAL footclient
-        set -Ux TERMCMD footclient
-        set -Ux BROWSER qutebrowser
+if test -d /System/Library # macOS, without spawning uname
+    set -Ux TERMINAL ghostty
+    set -Ux TERMCMD ghostty
+else
+    set -Ux TERMINAL footclient
+    set -Ux TERMCMD footclient
+    set -Ux BROWSER qutebrowser
 end
 
 # Set lang to UTF-8
@@ -36,4 +35,6 @@ set -Ux LC_TYPE en_US.UTF-8
 set -Ux RIPGREP_CONFIG_PATH $XDG_CONFIG_HOME/ripgrep/config
 
 # ssh
-set -x SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
+if set -q XDG_RUNTIME_DIR # unset on macOS; don't clobber the system agent socket
+    set -x SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
+end
